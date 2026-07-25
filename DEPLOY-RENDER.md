@@ -38,7 +38,7 @@ URLs típicas (cámbialas por las tuyas):
 | Key | Valor |
 |-----|--------|
 | `NODE_ENV` | `production` |
-| `MONGO_URI_TEST` | URI de Atlas |
+| `MONGO_URI_PROD` | URI de Atlas (producción) |
 | `ACCESS_TOKEN_SECRET` | secreto largo aleatorio |
 | `CLIENT_URL` | URL HTTPS del frontend (ej. `https://portafolio-web.onrender.com`) |
 | `EMAIL_USER` | Gmail |

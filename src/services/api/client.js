@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const API_URL = import.meta.env.VITE_API_URL || '/api'
 export const SERVER_URL = API_URL.replace(/\/api\/?$/, '')
 
 /** @deprecated Ya no se usa localStorage para el token (cookie httpOnly). */
@@ -9,7 +9,10 @@ export const AUTH_TOKEN_KEY = 'mv_auth_token'
 export function resolveMediaUrl(url = '') {
   if (!url) return ''
   if (/^https?:\/\//i.test(url)) return url
-  return `${SERVER_URL}${url.startsWith('/') ? url : `/${url}`}`
+  const path = url.startsWith('/') ? url : `/${url}`
+  // Mismo origen (VITE_API_URL=/api): rutas relativas
+  if (!SERVER_URL) return path
+  return `${SERVER_URL}${path}`
 }
 
 export function isSafeHttpUrl(url = '') {
