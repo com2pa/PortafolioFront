@@ -155,6 +155,18 @@ cd frontend && npm run dev
 
 ---
 
+## Despliegue (Render)
+
+Instrucciones paso a paso: **[DEPLOY-RENDER.md](./DEPLOY-RENDER.md)**
+
+Resumen:
+
+1. Despliega la API (`PortafolioBack`) como Web Service.
+2. Despliega este repo como Static Site con `VITE_API_URL=https://TU-API.onrender.com/api`.
+3. En la API, `CLIENT_URL` = URL del Static Site y `COOKIE_SAMESITE=none`.
+
+---
+
 ## Autor
 
 **Merwil Vegas** — Ingeniero en Informática  
