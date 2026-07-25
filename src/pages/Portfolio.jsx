@@ -1,20 +1,79 @@
-import { useState } from 'react'
-import { motion } from 'motion/react'
-import { ExternalLink } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { ExternalLink, X, ZoomIn } from 'lucide-react'
 import { useProjects } from '../context/ProjectsContext'
 import { EASE, pageMotion } from '../constants'
 
+function ImageLightbox({ src, title, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose])
+
+  return (
+    <motion.div
+      className="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title || 'Vista ampliada'}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25, ease: EASE }}
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        className="lightbox-close"
+        aria-label="Cerrar"
+        onClick={onClose}
+      >
+        <X size={20} />
+      </button>
+      <motion.img
+        src={src}
+        alt={title || ''}
+        className="lightbox-image"
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.96 }}
+        transition={{ duration: 0.3, ease: EASE }}
+        onClick={(e) => e.stopPropagation()}
+      />
+    </motion.div>
+  )
+}
+
 function ProjectGallery({ images = [], title }) {
   const [active, setActive] = useState(0)
+  const [zoomOpen, setZoomOpen] = useState(false)
   const list = images.length ? images : []
 
   if (!list.length) return null
 
+  const current = list[active]
+
   return (
     <div className="project-gallery">
-      <div className="project-media">
-        <img src={list[active]} alt={title} loading="lazy" />
-      </div>
+      <button
+        type="button"
+        className="project-media project-media-zoom"
+        onClick={() => setZoomOpen(true)}
+        aria-label={`Ampliar foto de ${title}`}
+      >
+        <img src={current} alt={title} loading="lazy" />
+        <span className="project-zoom-hint" aria-hidden="true">
+          <ZoomIn size={16} />
+        </span>
+      </button>
       {list.length > 1 && (
         <div className="project-thumbs">
           {list.map((src, index) => (
@@ -30,6 +89,16 @@ function ProjectGallery({ images = [], title }) {
           ))}
         </div>
       )}
+
+      <AnimatePresence>
+        {zoomOpen && (
+          <ImageLightbox
+            src={current}
+            title={title}
+            onClose={() => setZoomOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }

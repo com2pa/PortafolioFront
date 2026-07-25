@@ -7,12 +7,10 @@ import {
   useState,
 } from 'react'
 import { contentApi } from '../services/api'
-import { useAuth } from './AuthContext'
 
 const ContentContext = createContext(null)
 
 export function ContentProvider({ children }) {
-  const { isAuthenticated } = useAuth()
   const [content, setContent] = useState(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -49,12 +47,11 @@ export function ContentProvider({ children }) {
     }
   }, [])
 
-  const updateContent = async (payload) => {
-    if (!isAuthenticated) throw new Error('Sesión requerida')
+  const updateContent = useCallback(async (payload) => {
     const updated = await contentApi.update(payload)
     setContent(updated)
     return updated
-  }
+  }, [])
 
   const value = useMemo(
     () => ({
@@ -64,7 +61,7 @@ export function ContentProvider({ children }) {
       refreshContent,
       updateContent,
     }),
-    [content, ready, error, refreshContent],
+    [content, ready, error, refreshContent, updateContent],
   )
 
   return (

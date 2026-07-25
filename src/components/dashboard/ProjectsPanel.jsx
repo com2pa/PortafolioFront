@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Edit, PlusCircle, Trash2, X } from 'lucide-react'
 import { useProjects } from '../../context/ProjectsContext'
-import { SERVER_URL } from '../../services/api'
 
 const EMPTY_FORM = {
   title: '',
@@ -10,12 +9,18 @@ const EMPTY_FORM = {
   demoUrl: '',
 }
 
+/** Convierte URL absoluta de media a ruta /uploads/... para el backend */
 function toStoragePath(url = '') {
   if (!url) return ''
-  if (url.startsWith(SERVER_URL)) {
-    return url.slice(SERVER_URL.length) || '/'
+  if (url.startsWith('/uploads/')) return url
+  try {
+    const parsed = new URL(url, window.location.origin)
+    if (parsed.pathname.startsWith('/uploads/')) return parsed.pathname
+  } catch {
+    /* ignore */
   }
-  return url
+  if (/^https?:\/\//i.test(url)) return url
+  return url.startsWith('/') ? url : `/${url}`
 }
 
 export default function ProjectsPanel() {

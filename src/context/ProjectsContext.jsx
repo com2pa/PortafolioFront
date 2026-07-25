@@ -7,7 +7,6 @@ import {
   useState,
 } from 'react'
 import { projectsApi, resolveMediaUrl } from '../services/api'
-import { useAuth } from './AuthContext'
 
 const ProjectsContext = createContext(null)
 
@@ -34,7 +33,6 @@ function normalizeProject(project) {
 }
 
 export function ProjectsProvider({ children }) {
-  const { isAuthenticated } = useAuth()
   const [projects, setProjects] = useState([])
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
@@ -70,27 +68,24 @@ export function ProjectsProvider({ children }) {
     }
   }, [])
 
-  const addProject = async (formData) => {
-    if (!isAuthenticated) throw new Error('Sesión requerida')
+  const addProject = useCallback(async (formData) => {
     const created = await projectsApi.create(formData)
     const normalized = normalizeProject(created)
     setProjects((prev) => [normalized, ...prev])
     return normalized
-  }
+  }, [])
 
-  const updateProject = async (id, formData) => {
-    if (!isAuthenticated) throw new Error('Sesión requerida')
+  const updateProject = useCallback(async (id, formData) => {
     const updated = await projectsApi.update(id, formData)
     const normalized = normalizeProject(updated)
     setProjects((prev) => prev.map((p) => (p.id === id ? normalized : p)))
     return normalized
-  }
+  }, [])
 
-  const deleteProject = async (id) => {
-    if (!isAuthenticated) throw new Error('Sesión requerida')
+  const deleteProject = useCallback(async (id) => {
     await projectsApi.remove(id)
     setProjects((prev) => prev.filter((p) => p.id !== id))
-  }
+  }, [])
 
   const value = useMemo(
     () => ({
@@ -102,7 +97,15 @@ export function ProjectsProvider({ children }) {
       updateProject,
       deleteProject,
     }),
-    [projects, ready, error, refreshProjects],
+    [
+      projects,
+      ready,
+      error,
+      refreshProjects,
+      addProject,
+      updateProject,
+      deleteProject,
+    ],
   )
 
   return (
